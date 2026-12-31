@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="lilac" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#e5dfff"/><stop offset="1" stop-color="#c9bcf7"/>
+    </linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#c4b4ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="160" fill="url(#lilac)"/>
+  <circle cx="300" cy="80" r="120" fill="#ffffff" opacity=".22"/>
+  <g fill="none" stroke="#a694e6" stroke-width="1.6" opacity=".5">
+    <ellipse cx="300" cy="82" rx="70" ry="26" transform="rotate(-16 300 82)"/>
+    <ellipse cx="300" cy="82" rx="112" ry="44" transform="rotate(-16 300 82)"/>
+    <ellipse cx="300" cy="82" rx="156" ry="62" transform="rotate(-16 300 82)"/>
+  </g>
+  <path d="M318 24a56 56 0 1 0 25 92 54 54 0 0 1-25-92Z" fill="url(#moon)"/>
+  <g fill="#ffffff" opacity=".9">
+    <path d="m150 40 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+    <path d="m462 104 2.5 7.5 7.5 2.5-7.5 2.5-2.5 7.5-2.5-7.5-7.5-2.5 7.5-2.5Z"/>
+    <circle cx="452" cy="40" r="2.4"/><circle cx="126" cy="116" r="2"/><circle cx="516" cy="66" r="1.8"/>
+  </g>
+</svg>

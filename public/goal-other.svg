@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="periwinkle" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#e9e9fa"/><stop offset="1" stop-color="#d4d8f3"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="160" fill="url(#periwinkle)"/>
+  <circle cx="300" cy="82" r="118" fill="#ffffff" opacity=".26"/>
+  <path d="M-20 132C80 48 180 48 280 112S480 156 620 66" fill="none" stroke="#9c96dc" stroke-width="26" opacity=".38" stroke-linecap="round"/>
+  <path d="M-20 148C90 74 190 70 290 128S490 168 620 86" fill="none" stroke="#7d75cf" stroke-width="14" opacity=".5" stroke-linecap="round"/>
+  <path d="M-20 116C70 30 170 26 270 92S470 132 620 42" fill="none" stroke="#ffffff" stroke-width="6" opacity=".65" stroke-linecap="round"/>
+  <g fill="#ffffff" opacity=".9">
+    <path d="m158 44 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+    <path d="m460 102 2.5 7.5 7.5 2.5-7.5 2.5-2.5 7.5-2.5-7.5-7.5-2.5 7.5-2.5Z"/>
+    <circle cx="500" cy="44" r="2.2"/><circle cx="98" cy="106" r="1.8"/>
+  </g>
+</svg>

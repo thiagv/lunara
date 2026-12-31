@@ -1,0 +1,7 @@
+.env
+stride.sqlite*
+workspace.json
+workspace.json.tmp
+
+# Local Netlify folder
+.netlify

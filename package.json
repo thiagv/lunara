@@ -1,0 +1,7 @@
+{
+  "name": "lunara",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="goldbg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f9e8c4"/><stop offset="1" stop-color="#e5bf83"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff0b1"/><stop offset=".5" stop-color="#d1a146"/><stop offset="1" stop-color="#a57329"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="160" fill="url(#goldbg)"/>
+  <g fill="none" stroke="#fff2d0" opacity=".65">
+    <ellipse cx="290" cy="166" rx="220" ry="104"/><ellipse cx="290" cy="166" rx="250" ry="124"/>
+    <ellipse cx="290" cy="166" rx="280" ry="144"/>
+  </g>
+  <g transform="translate(256 10) rotate(-12 60 64)">
+    <ellipse cx="60" cy="80" rx="54" ry="64" fill="none" stroke="#a9782a" stroke-width="24"/>
+    <ellipse cx="56" cy="72" rx="54" ry="64" fill="none" stroke="url(#gold)" stroke-width="24"/>
+    <ellipse cx="56" cy="72" rx="54" ry="64" fill="none" stroke="#fff0b7" stroke-width="3"/>
+    <path d="M68 46c-8-10-34-10-34 4s28 8 28 22-26 14-34 4" fill="none" stroke="#fff6d8" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g fill="#fff9e8" opacity=".85">
+    <path d="m116 38 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+    <path d="m492 96 2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z"/>
+  </g>
+</svg>
