@@ -340,7 +340,7 @@ async function action(a){
 async function refresh(){
  if(pending)return;
   try{const data=await window.LunaraStore.read();const changed=!state||state.revision!==data.revision||!connected;state=data;connected=true;if(changed && !(scope==='settings' && document.activeElement?.closest('#settings-form')))render();}
- catch{if(connected){connected=false;if(state)render();}if(!state)document.querySelector('#app').innerHTML='<div class="empty">Unable to connect to the workspace. Retrying…</div>';}
+ catch(e){if(connected){connected=false;if(state)render();}if(!state)document.querySelector('#app').innerHTML=`<div class="empty">Unable to connect to the workspace. Retrying…<div class="searchhint">${esc(e.message||'Connection failed')}</div></div>`;}
 }
 function field(label,name,value='',type='text',extra=''){return `<label class="field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;}
 function select(label,name,values,value){return `<label class="field">${label}<select name="${name}">${values.map(v=>{const pair=Array.isArray(v)?v:[v,v];return `<option value="${esc(pair[0])}" ${pair[0]===value?'selected':''}>${esc(pair[1])}</option>`;}).join('')}</select></label>`;}
