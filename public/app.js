@@ -62,7 +62,12 @@ function art(){
 function navItem(key,label,ico){return `<button class="navitem ${scope===key?'active':''}" data-nav="${key}" ${scope===key?'aria-current="page"':''}><span class="navicon">${icon(ico,19)}</span>${esc(label)}${scope===key?`<span class="navarrow">${icon('right',15)}</span>`:''}</button>`;}
 function render(){
  if(!state)return;
- const shared=scope==='shared', key=dateKey(selected), visibleHabits=state.habits.filter(h=>!h.scope||h.scope==='shared'||h.scope===member), done=visibleHabits.filter(h=>state.checks[key]?.[member]?.[h.id]).length;
+ const shared=scope==='shared', key=dateKey(selected);
+ const trackerMember = shared ? member : (scope==='me'?'me':scope==='partner'?'partner':member);
+ const visibleHabits = shared
+   ? state.habits.filter(h=>!h.scope||h.scope==='shared')
+   : state.habits.filter(h=>h.scope===scope);
+ const done=visibleHabits.filter(h=>state.checks[key]?.[trackerMember]?.[h.id]).length;
   const goals=state.goals.filter(g=>g.scope===scope);
   const initials=n=>n.slice(0,1).toUpperCase();
   document.querySelector('#app').innerHTML=`<div class="shell"><button class="drawer-scrim" data-menu-close aria-label="Close workspace menu"></button>
@@ -79,9 +84,9 @@ function render(){
   <div class="topright"><span class="sync"><i class="dot" style="${connected?'':'background:#d08b43;box-shadow:none'}"></i>${connected?'Synced':'Offline'}</span></div></header>
   <div class="content${scope==='settings'?' settings-mode':''}">${scope==='settings'?settingsPage():scope==='treasury'?treasuryPage():scope==='achievements'?achievementsPage():scope==='movies'?moviesPage():`<div class="intro"><div><div class="eyebrow">${shared?'Workspace overview':'Personal workspace'}</div><h1>${esc(titleFor())}</h1><p>${shared?'Your daily rhythms and long-term plans, in one place.':'A focused space for your individual plans and milestones.'}</p></div>
   <div class="introactions"><button class="btn letter" data-letter>${icon('heart',16)} A letter for you</button><button class="btn primary" data-modal="goal">${icon('plus',17)} Add goal</button></div></div>
-  <section class="hero"><div class="herotext"><h2>${shared?'Shared progress, every day.':'Your goals, in focus.'}</h2><p>${shared?'Build better routines together and turn your plans into milestones.':'Keep your personal ambitions visible and track each step forward.'}</p>
+  <section class="hero ${shared?'hero-shared':'hero-personal'}"><div class="herotext"><h2>${shared?'Shared progress, every day.':'Your goals, in focus.'}</h2><p>${shared?'Build better routines together and turn your plans into milestones.':'Keep your personal ambitions visible and track each step forward.'}</p>
   <div class="herometrics"><span>${icon('target',17)} ${goals.length} ${goals.length===1?'goal':'goals'}</span>${shared?`<span>${icon('list',17)} ${visibleHabits.length} daily habits</span>`:`<span>${icon('check',17)} ${goals.filter(g=>g.status==='Complete').length} completed</span>`}</div></div>${art()}</section>
- ${shared?`<div class="sectiongrid">${habitPanel(done,key,visibleHabits)}${goalPanel(goals)}</div>`:`<div class="personalpanel">${goalPanel(goals,true)}</div>`}
+ ${shared?`<div class="sectiongrid">${habitPanel(done,key,visibleHabits,trackerMember,true)}${goalPanel(goals)}</div>`:`<div class="sectiongrid">${habitPanel(done,key,visibleHabits,trackerMember,false)}${goalPanel(goals)}</div>`}
  `}</div></main></div>`;
 }
 function settingsPage(){
@@ -99,7 +104,7 @@ function treasuryPage(){
   const theirs=total-mine;
   return `<div class="intro"><div><div class="eyebrow">Shared savings</div><h1>Treasury</h1><p>The money we both put in, every now and then.</p></div>
   <button class="btn primary" data-modal="contribution">${icon('plus',17)} Add contribution</button></div>
-  <section class="hero"><div class="herotext"><h2>Our shared savings.</h2><p>Every contribution from both of you, kept together in one place.</p>
+  <section class="hero hero-treasury"><div class="herotext"><h2>Our shared savings.</h2><p>Every contribution from both of you, kept together in one place.</p>
   <div class="herometrics"><span>${icon('coin',17)} ${esc(formatAmount(total))} saved</span><span>${icon('list',17)} ${items.length} ${items.length===1?'contribution':'contributions'}</span></div></div>${art()}</section>
   <div class="personalpanel"><section class="panel"><div class="panelhead"><div class="paneltitle"><span class="tileicon">${icon('coin',19)}</span><h2>Contribution log</h2></div><div class="panelmeta">${esc(memberName(0))} ${esc(formatAmount(mine))} · ${esc(memberName(1))} ${esc(formatAmount(theirs))}</div></div>
   <div class="habitlist">${items.length?items.map(c=>{
@@ -118,7 +123,7 @@ function achievementCard(g){
 function achievementsPage(){
   const done=state.goals.filter(g=>g.status==='Complete');
   return `<div class="intro"><div><div class="eyebrow">Milestones</div><h1>Achievements</h1><p>The goals we've accomplished so far.</p></div></div>
-  <section class="hero"><div class="herotext"><h2>Goals we've accomplished.</h2><p>Every milestone reached, kept here as a reminder of what you built together.</p>
+  <section class="hero hero-achievements"><div class="herotext"><h2>Goals we've accomplished.</h2><p>Every milestone reached, kept here as a reminder of what you built together.</p>
   <div class="herometrics"><span>${icon('check',17)} ${done.length} ${done.length===1?'achievement':'achievements'}</span><span>${icon('target',17)} ${state.goals.length} total goals</span></div></div>${art()}</section>
   <div class="personalpanel"><section class="panel"><div class="panelhead"><div class="paneltitle"><span class="tileicon">${icon('spark',19)}</span><h2>Completed goals</h2></div></div>
   <div class="personalgrid">${done.length?done.map(g=>achievementCard(g)).join(''):'<div class="empty">No achievements yet. Mark a goal as Complete to see it here.</div>'}</div></section></div>`;
@@ -129,6 +134,7 @@ const POSTER_TONES={
  Action:['#f7dcd4','#d18b74','#6c3528'],Documentary:['#e2eee8','#8cb5a3','#325847'],Other:['#e5dfff','#a497df','#4b3f80']
 };
 let movieTab='diary', movieQuery='', movieResults=[], movieConfigured=null, movieSearchError='', movieSearchTimer;
+let modalMovieResults=[], modalMovieConfigured=null, modalMovieSearchError='', modalMovieTimer;
 function moviePoster(m){
   if(m.poster){
     const src=String(m.poster).startsWith('http')?m.poster:'https://image.tmdb.org/t/p/w342'+m.poster;
@@ -147,7 +153,15 @@ function starRow(rating){
   }).join('')}</span>`;
 }
 function ratingPicker(value=0){
-  return `<div class="field">Rating<div class="ratingpicker" data-rating="${value}"><div class="ratingstars">${starRow(value)}</div><div class="ratebtns">${Array.from({length:5},(_,i)=>`<button type="button" class="ratebtn" data-rate="${i+1}" aria-label="Rate ${i+0.5} or ${i+1} stars"></button>`).join('')}</div><span class="ratingvalue">${value?value+' / 5':'Tap a star to rate'}</span></div><input type="hidden" name="rating" value="${value}"></div>`;
+  const current=Number(value)||0;
+  const opts=[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<option value="${v}" ${current===v?'selected':''}>${v} / 5</option>`).join('');
+  return `<div class="field">Rating
+  <div class="ratingpicker" data-rating="${current}">
+    <div class="ratingstars" role="radiogroup" aria-label="Rating">
+      ${[1,2,3,4,5].map(n=>`<label class="starpick ${current>=n?'lit':''}"><input class="starinput" type="radio" name="ratingStar" value="${n}" ${current===n?'checked':''}><span class="staricon" aria-hidden="true">${icon('star',26)}</span><span class="sr-only">${n} star${n>1?'s':''}</span></label>`).join('')}
+    </div>
+    <label class="ratingselectwrap"><span class="sr-only">Rating value</span><select class="ratingselect" name="rating" data-rating-select><option value="0"${current===0?' selected':''}>Select rating</option>${opts}</select></label>
+  </div></div>`;
 }
 function movieAttrs(m){
   return `data-title="${esc(m.title)}" data-year="${esc(m.year||'')}" data-director="${esc(m.director||'')}" data-genre="${esc(m.genre||'Other')}" data-tmdb-id="${esc(m.tmdbId||'')}" data-poster="${esc(m.poster||'')}" data-overview="${esc((m.overview||'').slice(0,320))}" data-release-date="${esc(m.releaseDate||'')}" data-runtime="${esc(m.runtime||'')}" data-vote-average="${esc(m.voteAverage||'')}"`;
@@ -156,12 +170,39 @@ function movieFromButton(b){
   return {tmdbId:b.dataset.tmdbId?Number(b.dataset.tmdbId):null,title:b.dataset.title||'',year:b.dataset.year?Number(b.dataset.year):null,director:b.dataset.director||'',genre:b.dataset.genre||'Other',poster:b.dataset.poster||'',overview:b.dataset.overview||'',releaseDate:b.dataset.releaseDate||'',runtime:b.dataset.runtime?Number(b.dataset.runtime):null,voteAverage:b.dataset.voteAverage?Number(b.dataset.voteAverage):null};
 }
 async function movieFromTMDB(base){
-  if(!base.tmdbId || movieConfigured===false)return base;
+  if(!base.tmdbId || !window.LunaraTMDB?.configured())return base;
   try{
-    const r=await fetch('/api/movies/details?id='+encodeURIComponent(base.tmdbId),{cache:'no-store'});
-    if(r.ok){const d=await r.json(); if(d.title)return {...base,...d,tmdbId:base.tmdbId};}
+    const d=await window.LunaraTMDB.details(base.tmdbId);
+    if(d.title)return {...base,...d,tmdbId:base.tmdbId};
   }catch{}
   return base;
+}
+function modalMoviePreviewHtml(m){
+  if(!(m.poster||m.overview||m.tmdbId||m.title)) return '';
+  return `<div class="modalMovie"><div class="movieposterwrap small">${moviePoster(m)}</div><div><strong>${esc(m.title||'Selected movie')}</strong>${m.year?` <span>${esc(m.year)}</span>`:''}${m.overview?`<p>${esc(m.overview.slice(0,220))}</p>`:''}</div></div>`;
+}
+function fillMovieLogForm(m){
+  const form=document.querySelector('#editform'); if(!form) return;
+  const set=(name,val)=>{const el=form.querySelector(`[name="${name}"]`); if(el) el.value=val??'';};
+  set('tmdbId',m.tmdbId||''); set('poster',m.poster||''); set('overview',m.overview||'');
+  set('releaseDate',m.releaseDate||''); set('runtime',m.runtime||''); set('voteAverage',m.voteAverage||'');
+  set('title',m.title||''); set('year',m.year||''); set('director',m.director||''); set('genre',m.genre||'');
+  const preview=document.querySelector('#movie-log-preview');
+  if(preview) preview.innerHTML=modalMoviePreviewHtml(m);
+}
+async function searchModalMovies(q){
+  const box=document.querySelector('#modal-movie-results');
+  if(!q.trim()){ if(box) box.innerHTML='<div class="searchhint">Search TMDB to fill details, or enter them manually below.</div>'; return; }
+  if(box) box.innerHTML='<div class="searchhint">Searching TMDB…</div>';
+  try{
+    const d=await window.LunaraTMDB.search(q.trim());
+    modalMovieConfigured=d.configured!==false; modalMovieResults=d.results||[]; modalMovieSearchError='';
+  }catch(e){modalMovieSearchError=e.message||'Could not reach the movie database'; modalMovieResults=[];}
+  if(!box) return;
+  if(modalMovieConfigured===false){box.innerHTML='<div class="searchhint">TMDB search unavailable. You can still enter details manually.</div>';return;}
+  if(modalMovieSearchError){box.innerHTML=`<div class="searchhint">Movie search error: ${esc(modalMovieSearchError)}</div>`;return;}
+  if(!modalMovieResults.length){box.innerHTML=`<div class="searchhint">No TMDB matches for "${esc(q.trim())}". You can still save manually.</div>`;return;}
+  box.innerHTML=`<div class="modalMovieList">${modalMovieResults.slice(0,6).map(m=>`<button type="button" class="modalMoviePick" data-pick-tmdb="${esc(m.tmdbId||'')}" ${movieAttrs(m)}><span class="modalMoviePickPoster">${moviePoster(m)}</span><span class="modalMoviePickBody"><strong>${esc(m.title)}</strong><span>${esc(m.year||'')}${m.director?` · ${esc(m.director)}`:''}${m.genre?` · ${esc(m.genre)}`:''}</span></span></button>`).join('')}</div>`;
 }
 async function movieAction(b, kind){
   const m=await movieFromTMDB(movieFromButton(b));
@@ -171,12 +212,11 @@ async function movieAction(b, kind){
 }
 async function searchMovies(){
   try{
-    const r=await fetch('/api/movies/search?q='+encodeURIComponent(movieQuery.trim()),{cache:'no-store'});
-    const d=await r.json();
+    const d=await window.LunaraTMDB.search(movieQuery.trim());
     movieConfigured=d.configured!==false;
     movieResults=d.results||[];
-    movieSearchError=d.error||'';
-  }catch{movieSearchError='Could not reach the movie database';}
+    movieSearchError='';
+  }catch(e){movieSearchError=e.message||'Could not reach the movie database';}
   const box=document.querySelector('#search-results');
   if(box)box.innerHTML=searchResultsHtml();
 }
@@ -199,7 +239,7 @@ function watchlistView(watch){
   <div class="moviecardactions"><button class="btn primary btnsmall" data-log-movie ${movieAttrs(m)}>${icon('check',14)} Log movie</button><button class="iconbtn" data-delete-watchlist="${esc(m.id)}" aria-label="Remove from watchlist">${icon('close',15)}</button></div></div></article>`).join('')}</div>`;
 }
 function searchResultsHtml(){
-  if(movieConfigured===false)return `<div class="empty"><strong>Live movie search needs a TMDB key.</strong><p>Add <code>TMDB_TOKEN</code> (or <code>TMDB_API_KEY</code>) to <code>.env</code> and restart the server to search millions of films with real posters and details.</p><button class="btn primary" data-modal="movieLog">${icon('plus',16)} Log a movie manually</button></div>`;
+  if(movieConfigured===false)return `<div class="empty"><strong>Live movie search needs a TMDB key.</strong><p>Add <code>TMDB_TOKEN</code> to <code>public/config.js</code> to search millions of films with real posters and details.</p><button class="btn primary" data-modal="movieLog">${icon('plus',16)} Log a movie manually</button></div>`;
   if(movieConfigured===null)return '<div class="empty">Loading movie database…</div>';
   if(movieSearchError)return `<div class="empty">Movie database error: ${esc(movieSearchError)}</div>`;
   if(!movieResults.length)return `<div class="empty">No match for "${esc(movieQuery.trim())}".<div><button class="btn primary" data-custom-movie="${esc(movieQuery.trim())}">${icon('plus',16)} Add as a custom movie</button></div></div>`;
@@ -217,16 +257,17 @@ function moviesPage(){
   const avg=log.length?(log.reduce((s,m)=>s+Number(m.rating),0)/log.length).toFixed(1):'—';
   return `<div class="intro"><div><div class="eyebrow">Our movie nights</div><h1>Movies</h1><p>Every film we've watched together, and everything we want to see next.</p></div>
   <button class="btn primary" data-modal="movieLog">${icon('plus',17)} Log a movie</button></div>
-  <section class="hero"><div class="herotext"><h2>Our little cinema.</h2><p>Rate the films we've seen, keep a diary of movie nights, and save the ones we can't wait to watch.</p>
+  <section class="hero hero-movies"><div class="herotext"><h2>Our little cinema.</h2><p>Rate the films we've seen, keep a diary of movie nights, and save the ones we can't wait to watch.</p>
   <div class="herometrics"><span>${icon('film',17)} ${log.length} watched</span><span>${icon('star',17)} ${avg} avg rating</span><span>${icon('list',17)} ${watch.length} in watchlist</span></div></div>${art()}</section>
-  <section class="panel moviespanel"><div class="movietabs">${[['diary','Diary',log.length],['watchlist','Watchlist',watch.length],['search','Search',null]].map(([k,l,n])=>`<button class="movietab ${movieTab===k?'active':''}" data-movietab="${k}">${l}${n!==null?` <span>${n}</span>`:''}</button>`).join('')}</div>
-  <div class="moviebody">${movieTab==='diary'?diaryView(log):movieTab==='watchlist'?watchlistView(watch):`<div class="searchbar">${icon('search',17)}<input id="movie-search" type="search" placeholder="Search TMDB by title..." value="${esc(movieQuery)}" autocomplete="off"></div><div id="search-results">${searchResultsHtml()}</div>`}</div></section>`;
+  <div class="personalpanel"><section class="panel moviespanel"><div class="movietabs">${[['diary','Diary',log.length],['watchlist','Watchlist',watch.length],['search','Search',null]].map(([k,l,n])=>`<button class="movietab ${movieTab===k?'active':''}" data-movietab="${k}">${l}${n!==null?` <span>${n}</span>`:''}</button>`).join('')}</div>
+  <div class="moviebody">${movieTab==='diary'?diaryView(log):movieTab==='watchlist'?watchlistView(watch):`<div class="searchbar">${icon('search',17)}<input id="movie-search" type="search" placeholder="Search TMDB by title..." value="${esc(movieQuery)}" autocomplete="off"></div><div id="search-results">${searchResultsHtml()}</div>`}</div></section></div>`;
 }
 function openCalendar(id){
   const h=state.habits.find(x=>x.id===id);if(!h)return;
   const now=new Date();
   const month=realToday()<START_DATE?new Date(2027,0,1):new Date(now.getFullYear(),now.getMonth(),1);
-  modal={kind:'calendar',id,month,member};
+  const calMember = h.scope==='me'||h.scope==='partner' ? h.scope : member;
+  modal={kind:'calendar',id,month,member:calMember};
   paintCalendar();
 }
 function paintCalendar(){
@@ -253,30 +294,31 @@ function paintCalendar(){
   const next=new Date(month.getFullYear(),month.getMonth()+1,1);
   const maxMonth=new Date(Math.max(new Date().getFullYear(),2027),11,1);
   const nextDisabled=next>maxMonth;
+  const locked=h.scope==='me'||h.scope==='partner';
   document.querySelector('#modal-root').innerHTML=`<div class="modalback"><div class="modal calendarModal" role="dialog" aria-modal="true" aria-labelledby="calendar-title">
   <div class="modalhead"><div><div class="eyebrow">Habit history</div><h2 id="calendar-title">${esc(h.title)}</h2></div><button class="iconbtn" data-close aria-label="Close calendar">${icon('close',18)}</button></div>
-  <div class="memberbar calmember"><span>Tracking for</span><div class="segments">${['me','partner'].map((v,i)=>`<button class="${m===v?'selected':''}" data-cal-member="${v}">${esc(memberName(i))}</button>`).join('')}</div></div>
+  <div class="memberbar calmember"><span>Tracking for</span>${locked?`<span class="chip">${esc(memberName(m==='me'?0:1))}</span>`:`<div class="segments">${['me','partner'].map((v,i)=>`<button class="${m===v?'selected':''}" data-cal-member="${v}">${esc(memberName(i))}</button>`).join('')}</div>`}</div>
   <div class="calhead"><button class="iconbtn" data-cal-month="-1" aria-label="Previous month" ${prevDisabled?'disabled':''}>${icon('left',18)}</button><strong>${esc(formatDate(month,{month:'long',year:'numeric'}))}</strong><button class="iconbtn" data-cal-month="1" aria-label="Next month" ${nextDisabled?'disabled':''}>${icon('right',18)}</button></div>
   <div class="calgrid">${['M','T','W','T','F','S','S'].map(d=>`<div class="calweekday">${d}</div>`).join('')}${days}</div>
   <div class="calstats"><div><b>${completed}</b><span>Completed</span></div><div><b>${missed}</b><span>Missed</span></div><div><b>${completed+missed?Math.round(completed/(completed+missed)*100):0}%</b><span>Completion</span></div></div>
   <div class="callegend"><span><i class="legendcompleted"></i>Completed</span><span><i class="legendmissed"></i>Missed</span><span><i class="legendpending"></i>Pending</span></div>
   <p class="calhint">Select any day from Jan 1, 2027 to mark it complete (green) or missed (red). Select again to switch.</p></div></div>`;
 }
-function habitPanel(done,key,visibleHabits){
+function habitPanel(done,key,visibleHabits,trackerMember=member,showMemberBar=true){
   const today=key===realToday();
   return `<section class="panel"><div class="panelhead"><div class="paneltitle"><span class="tileicon">${icon('list',19)}</span><h2>Daily tracker</h2></div><button class="iconbtn" data-modal="habit" aria-label="Add daily habit" title="Add habit">${icon('plus',19)}</button></div>
   <div class="daybar"><span>${today?'Today · ':''}${esc(formatDate(selected,{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</span><div class="daycontrols"><button class="iconbtn" data-day="-1" aria-label="Previous day" ${key<=START_DATE?'disabled':''}>${icon('left',15)}</button><button class="iconbtn" data-day="1" aria-label="Next day">${icon('right',15)}</button>${key===baselineToday()?'':`<button class="iconbtn" data-today title="${realToday()<START_DATE?'Return to Jan 1, 2027':'Return to today'}" aria-label="Return to today">${icon('calendar',15)}</button>`}</div></div>
- <div class="memberbar"><span>Tracking for</span><div class="segments">${['me','partner'].map((m,i)=>`<button class="${member===m?'selected':''}" data-member="${m}" aria-pressed="${member===m}">${esc(memberName(i))}</button>`).join('')}</div></div>
+ ${showMemberBar?`<div class="memberbar"><span>Tracking for</span><div class="segments">${['me','partner'].map((m,i)=>`<button class="${trackerMember===m?'selected':''}" data-member="${m}" aria-pressed="${trackerMember===m}">${esc(memberName(i))}</button>`).join('')}</div></div>`:`<div class="memberbar"><span>Tracking for</span><span class="chip">${esc(memberName(trackerMember==='me'?0:1))}</span></div>`}
  <div class="habitlist">${visibleHabits.length?visibleHabits.map(h=>{
- const checked=!!state.checks[key]?.[member]?.[h.id];
+ const checked=!!state.checks[key]?.[trackerMember]?.[h.id];
  return `<div class="habit"><button class="check ${checked?'done':''}" data-check="${esc(h.id)}" aria-label="${checked?'Uncheck':'Check'} ${esc(h.title)}" aria-pressed="${checked}">${checked?icon('check',16):''}</button><div class="habitbody"><button class="habitlink" data-calendar="${esc(h.id)}" title="View calendar">${esc(h.title)}</button><small>${esc(h.detail||'Daily habit')}</small></div><span class="chip ${h.category.toLowerCase()}">${esc(h.category)}</span><button class="iconbtn" data-edit-habit="${esc(h.id)}" aria-label="Edit ${esc(h.title)}">${icon('edit',15)}</button></div>`;
- }).join(''):'<div class="empty">Add a habit to start your daily tracker.</div>'}</div>
+ }).join(''):`<div class="empty">${showMemberBar?'Add a shared habit to start your daily tracker.':'Add a habit for this person to start their daily tracker.'}</div>`}</div>
  <div class="panelfoot"><div class="progresslabel"><span>Daily completion</span><b>${done} / ${visibleHabits.length}</b></div><div class="track"><div class="fill" style="width:${visibleHabits.length?done/visibleHabits.length*100:0}%"></div></div></div></section>`;
 }
 const GOAL_CATEGORIES=['Travel','Finance','Health','Personal','Other'];
 function goalArt(category){
   const key=GOAL_CATEGORIES.includes(category)?category:'Other';
-  return `<img class="goalcover" src="/goal-${key.toLowerCase()}.svg" alt="" aria-hidden="true">`;
+  return `<img class="goalcover" src="goal-${key.toLowerCase()}.svg" alt="" aria-hidden="true">`;
 }
 function goalPanel(goals,personal=false){
   return `<section class="panel"><div class="panelhead"><div class="paneltitle"><span class="tileicon blue">${icon('target',19)}</span><h2>Vision board</h2></div><button class="iconbtn" data-modal="goal" aria-label="Add goal" title="Add goal">${icon('plus',19)}</button></div>
@@ -292,12 +334,12 @@ function notify(msg){const el=document.querySelector('#toast');el.textContent=ms
 async function action(a){
  if(pending)return false;
  pending=true;
- try{const r=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)});const data=await r.json();if(!r.ok)throw Error(data.error||'Could not save');state=data;connected=true;render();return true;}
+ try{const data=await window.LunaraStore.apply(a);state=data;connected=true;render();return true;}
  catch(e){notify(e.message||'Could not save');return false;}finally{pending=false;}
 }
 async function refresh(){
  if(pending)return;
-  try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();const changed=!state||state.revision!==data.revision||!connected;state=data;connected=true;if(changed && !(scope==='settings' && document.activeElement?.closest('#settings-form')))render();maybeShowLetter();}
+  try{const data=await window.LunaraStore.read();const changed=!state||state.revision!==data.revision||!connected;state=data;connected=true;if(changed && !(scope==='settings' && document.activeElement?.closest('#settings-form')))render();}
  catch{if(connected){connected=false;if(state)render();}if(!state)document.querySelector('#app').innerHTML='<div class="empty">Unable to connect to the workspace. Retrying…</div>';}
 }
 function field(label,name,value='',type='text',extra=''){return `<label class="field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;}
@@ -307,16 +349,19 @@ function openModal(kind,id,prefill={}){
  if(kind==='names'){
  title='Workspace settings';fields=field('His display name','name0',memberName(0),'text','required maxlength="24"')+field('Hers display name','name1',memberName(1),'text','required maxlength="24"');
   }else if(kind==='habit'){
-  const h=state.habits.find(x=>x.id===id)||{title:'',category:'Health',detail:'',scope:'shared'};del=!!id;title=id?'Edit habit':'Add daily habit';
-  fields=field('Habit name','title',h.title,'text','required maxlength="120"')+select('Task owner','scope',[['shared','Both of us'],['me',spaceLabel('me')],['partner',spaceLabel('partner')]],h.scope||'shared')+select('Category','category',['Health','Finance','Focus','Home','Other'],h.category)+field('Daily reminder','detail',h.detail,'text','maxlength="160"');
+  const defaultScope=(scope==='me'||scope==='partner'||scope==='shared')?scope:'shared';
+  const h=state.habits.find(x=>x.id===id)||{title:'',category:'Health',detail:'',scope:defaultScope};del=!!id;title=id?'Edit habit':'Add daily habit';
+  fields=field('Habit name','title',h.title,'text','required maxlength="120"')+select('Task owner','scope',[['shared','Both of us'],['me',spaceLabel('me')],['partner',spaceLabel('partner')]],h.scope||defaultScope)+select('Category','category',['Health','Finance','Focus','Home','Other'],h.category)+field('Daily reminder','detail',h.detail,'text','maxlength="160"');
   }else if(kind==='contribution'){
   const c=(state.treasury||[]).find(x=>x.id===id)||{date:baselineToday(),member,amount:'',note:''};del=!!id;title=id?'Edit contribution':'Add contribution';
   fields=`<div class="fieldrow">${field('Amount','amount',c.amount,'number','required min="0.01" step="any"')}${field('Date','date',c.date,'date',`min="${START_DATE}" required`)}</div>`+select('Contributed by','member',[['me',memberName(0)],['partner',memberName(1)]],c.member)+field('Note','note',c.note||'','text','maxlength="160"');
   }else if(kind==='movieLog'){
   const m={title:'',year:'',director:'',genre:'',watchedOn:baselineToday(),rating:0,review:'',rewatch:false,...prefill,...(state.movieLog||[]).find(x=>x.id===id)};
   del=!!id;title=id?'Edit movie log':'Log a movie';
-  const preview=(m.poster||m.overview)?`<div class="modalMovie"><div class="movieposterwrap small">${moviePoster(m)}</div><div><strong>${esc(m.title)}</strong>${m.year?` <span>${esc(m.year)}</span>`:''}${m.overview?`<p>${esc(m.overview.slice(0,220))}</p>`:''}</div></div>`:'';
-  fields=preview
+  const showSearch=!id && !m.tmdbId;
+  const preview=(m.poster||m.overview||m.tmdbId)?`<div class="modalMovie"><div class="movieposterwrap small">${moviePoster(m)}</div><div><strong>${esc(m.title||'Selected movie')}</strong>${m.year?` <span>${esc(m.year)}</span>`:''}${m.overview?`<p>${esc(m.overview.slice(0,220))}</p>`:''}</div></div>`:'';
+  fields=(showSearch?`<label class="field">Find on TMDB<div class="searchbar modalsearchbar">${icon('search',16)}<input id="modal-movie-search" type="search" placeholder="Search by movie title..." value="${esc(m.title||'')}" autocomplete="off"></div></label><div id="modal-movie-results" class="modalMovieResults">${m.title?'<div class="searchhint">Type to search TMDB and select a movie.</div>':'<div class="searchhint">Search TMDB to fill details, or enter them manually below.</div>'}</div>`:'')
+   +`<div id="movie-log-preview">${preview}</div>`
    +`<input type="hidden" name="tmdbId" value="${esc(m.tmdbId||'')}"><input type="hidden" name="poster" value="${esc(m.poster||'')}"><input type="hidden" name="overview" value="${esc(m.overview||'')}"><input type="hidden" name="releaseDate" value="${esc(m.releaseDate||'')}"><input type="hidden" name="runtime" value="${esc(m.runtime||'')}"><input type="hidden" name="voteAverage" value="${esc(m.voteAverage||'')}">`
    +field('Movie title','title',m.title,'text','required maxlength="200"')
    +`<div class="fieldrow">${field('Year','year',m.year||'','number','min="1888" max="2100"')}${field('Watched on','watchedOn',m.watchedOn||baselineToday(),'date',`min="${START_DATE}" required`)}</div>`
@@ -348,14 +393,10 @@ function openLetter(){
   document.querySelector('.letterModal [data-close]')?.focus();
 }
 function closeModal(){modal=null;document.querySelector('#modal-root').innerHTML='';}
-let letterChecked=false;
-function maybeShowLetter(){
-  if(letterChecked||!state||modal)return;
-  letterChecked=true;
-  openLetter();
-}
 document.addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b||!state)return;
+ const b=e.target.closest('button');if(!b)return;
+ // rating handled by native inputs
+ if(!state||pending)return;
  if(b.hasAttribute('data-menu-open')){document.body.classList.add('menu-open');return;}
  if(b.hasAttribute('data-menu-close')){document.body.classList.remove('menu-open');return;}
   if(b.dataset.nav){document.body.classList.remove('menu-open');scope=b.dataset.nav;selected=parseKey(baselineToday());render();}
@@ -369,18 +410,16 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.day){const next=addDays(dateKey(selected),Number(b.dataset.day));if(next>=START_DATE){selected=parseKey(next);render();}}
   else if(b.hasAttribute('data-today')){selected=parseKey(baselineToday());render();}
  else if(b.dataset.member){member=b.dataset.member;render();}
- else if(b.dataset.check){const id=b.dataset.check,key=dateKey(selected);await action({type:'check',id,date:key,member,checked:!state.checks[key]?.[member]?.[id]});}
+ else if(b.dataset.check){const id=b.dataset.check,key=dateKey(selected);const m=(scope==='me'||scope==='partner')?scope:member;await action({type:'check',id,date:key,member:m,checked:!state.checks[key]?.[m]?.[id]});}
   else if(b.dataset.editHabit)openModal('habit',b.dataset.editHabit);
   else if(b.dataset.editGoal)openModal('goal',b.dataset.editGoal);
   else if(b.dataset.editContribution)openModal('contribution',b.dataset.editContribution);
   else if(b.dataset.movietab){movieTab=b.dataset.movietab;render();if(movieTab==='search')searchMovies();}
-  else if(b.dataset.rate&&modal?.kind==='movieLog'){
-    const rect=b.getBoundingClientRect(), value=Number(b.dataset.rate)-(e.clientX<rect.left+rect.width/2?0.5:0);
-    const picker=b.closest('.ratingpicker');
-    picker.dataset.rating=String(value);
-    picker.querySelector('input[name="rating"]').value=String(value);
-    picker.querySelector('.ratingstars').innerHTML=starRow(value);
-    picker.querySelector('.ratingvalue').textContent=value+' / 5';
+  else if(b.dataset.pickTmdb&&modal?.kind==='movieLog'){
+    const picked=await movieFromTMDB(movieFromButton(b));
+    fillMovieLogForm(picked);
+    const box=document.querySelector('#modal-movie-results');
+    if(box) box.innerHTML=`<div class="searchhint selected">Selected: ${esc(picked.title)}${picked.year?` (${esc(picked.year)})`:''}. You can edit details before saving.</div>`;
   }
   else if(b.hasAttribute('data-watchlist-add'))await movieAction(b,'watchlist');
   else if(b.hasAttribute('data-log-movie'))await movieAction(b,'log');
@@ -415,10 +454,34 @@ document.addEventListener('submit',async e=>{
  if(await action(a)){closeModal();notify('Changes saved');}
 });
 document.addEventListener('input',e=>{
- if(e.target.id!=='movie-search')return;
- movieQuery=e.target.value;
- clearTimeout(movieSearchTimer);
- movieSearchTimer=setTimeout(searchMovies,280);
+ if(e.target.id==='movie-search'){
+   movieQuery=e.target.value;
+   clearTimeout(movieSearchTimer);
+   movieSearchTimer=setTimeout(searchMovies,280);
+   return;
+ }
+ if(e.target.id==='modal-movie-search' && modal?.kind==='movieLog'){
+   clearTimeout(modalMovieTimer);
+   const q=e.target.value;
+   modalMovieTimer=setTimeout(()=>searchModalMovies(q),280);
+ }
+});
+document.addEventListener('change',e=>{
+ if(modal?.kind!=='movieLog') return;
+ if(e.target.matches('[data-rating-select]')){
+   const picker=e.target.closest('.ratingpicker');
+   const value=Number(e.target.value||0);
+   picker.dataset.rating=String(value);
+   picker.querySelectorAll('.starpick').forEach((lab,i)=>{lab.classList.toggle('lit',value>=i+1); const radio=lab.querySelector('input'); if(radio) radio.checked=(value===i+1);});
+ }
+ if(e.target.matches('input[name="ratingStar"]')){
+   const picker=e.target.closest('.ratingpicker');
+   const value=Number(e.target.value||0);
+   const select=picker.querySelector('[data-rating-select]');
+   if(select) select.value=String(value);
+   picker.dataset.rating=String(value);
+   picker.querySelectorAll('.starpick').forEach((lab,i)=>lab.classList.toggle('lit',value>=i+1));
+ }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeModal();});
 refresh();setInterval(refresh,5000);

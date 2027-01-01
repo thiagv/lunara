@@ -57,13 +57,17 @@ body{margin:0;min-width:320px}button,input,select{font:inherit}button{cursor:poi
 .searchbar input{border:0;outline:0;height:42px;width:100%;font-size:14px;color:var(--ink);background:transparent}
 .searchmore{display:flex;justify-content:center;margin-top:16px}
 .empty>div{margin-top:12px}
-.ratingpicker{display:flex;align-items:center;gap:10px;position:relative;padding:4px 0}
-.ratingpicker .stars{font-size:16px}
-.ratingpicker .star svg{width:19px;height:19px}
-.ratebtns{position:absolute;left:0;top:4px;display:flex;gap:2px}
-.ratebtn{width:19px;height:19px;background:transparent;padding:0;border-radius:3px}
-.ratebtn:hover{background:#f0ecff}
-.ratingvalue{font-size:12px;font-weight:600;color:var(--muted)}
+.ratingpicker{display:flex;align-items:center;gap:12px;padding:4px 0;min-height:40px;flex-wrap:wrap}
+.ratingpicker .ratingstars{display:inline-flex;align-items:center;gap:4px}
+.starpick{width:38px;height:38px;display:grid;place-items:center;background:#fff;border:1px solid #e6e4ef;border-radius:10px;color:#cfcddd;cursor:pointer;position:relative}
+.starpick:hover,.starpick:focus-within{background:#f8f5ff;border-color:#d7cef7;color:#d9a33a}
+.starpick.lit{color:#e6a838;background:#fffaf0;border-color:#f0dfbf}
+.starinput{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.staricon{display:grid;place-items:center;pointer-events:none}
+.staricon svg{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1}
+.ratingselectwrap{display:inline-flex;align-items:center}
+.ratingselect{height:38px;min-width:132px;border:1px solid #d9dbe7;border-radius:10px;padding:0 10px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,1,1);white-space:nowrap;border:0}
 .checkfield{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#454b60;margin-bottom:6px}
 .modal textarea{width:100%;border:1px solid #d9dbe7;border-radius:var(--control-radius);padding:10px 12px;font:inherit;font-size:var(--control-text);color:var(--ink);resize:vertical;line-height:1.5}
 @media(max-width:650px){.moviebody{padding:14px}.movietabs{padding:10px 14px 0}.moviegrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.movieposterwrap{height:170px}}
@@ -138,3 +142,27 @@ body{margin:0;min-width:320px}button,input,select{font:inherit}button{cursor:poi
 .modal .field select{appearance:auto}
 .modal .field input[type="date"]{padding-right:10px}
 .modal .actions{min-height:40px}
+
+/* Distinct hero backgrounds */
+.hero-shared{background:radial-gradient(ellipse at 79% 32%,#514394 0%,#29264f 37%,#191e33 76%)}
+.hero-personal{background:radial-gradient(ellipse at 78% 35%,#8a5a7a 0%,#4a2d4d 38%,#231a2f 78%)}
+.hero-treasury{background:radial-gradient(ellipse at 78% 35%,#3f7f7a 0%,#244a52 40%,#182630 78%)}
+.hero-achievements{background:radial-gradient(ellipse at 78% 35%,#8a6a3f 0%,#4e3a28 40%,#241d18 78%)}
+.hero-movies{background:radial-gradient(ellipse at 78% 35%,#6a4fb0 0%,#352a63 40%,#181a33 78%)}
+
+/* Modal TMDB movie picker */
+.modalsearchbar{margin-bottom:0}
+.modalMovieResults{margin:8px 0 12px}
+.searchhint{font-size:12px;color:var(--muted);line-height:1.45;padding:8px 2px}
+.searchhint.selected{color:#4e7a5f;background:#eef8f2;border:1px solid #d8ebdf;border-radius:8px;padding:9px 10px}
+.modalMovieList{display:grid;gap:8px;max-height:260px;overflow:auto;padding-right:2px}
+.modalMoviePick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fbfbfd;border:1px solid #e7e7f0;border-radius:10px;padding:8px;color:inherit}
+.modalMoviePick:hover{background:#f4f2fb;border-color:#d8d2ef}
+.modalMoviePickPoster{width:38px;height:56px;border-radius:6px;overflow:hidden;background:#eceaf5;flex-shrink:0}
+.modalMoviePickPoster .movieposterimg,.modalMoviePickPoster .movieposter{width:100%;height:100%}
+.modalMoviePickPoster .movieposter{padding:4px;min-height:0}
+.modalMoviePickPoster .movieposter strong,.modalMoviePickPoster .movieposter small,.modalMoviePickPoster .postermark{display:none}
+.modalMoviePickBody{min-width:0;display:grid;gap:2px}
+.modalMoviePickBody strong{font-size:13px;line-height:1.25;color:var(--ink)}
+.modalMoviePickBody span{font-size:11px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moviespanel .movietabs{padding-top:16px}

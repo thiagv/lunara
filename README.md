@@ -1,33 +1,33 @@
 # Lunara
 
-A shared planning dashboard for two people.
+A shared planning dashboard for two people, hosted as a static site on GitHub Pages with Supabase storage and TMDB movie data.
+
+## Hosted site
+
+GitHub Pages deploys the `public/` folder from `.github/workflows/pages.yml` on every push to `main`.
+
+`public/config.js` contains browser-side keys: the Supabase publishable/anon key and a read-only TMDB token. Both are visible to visitors by design. The Supabase service secret key is never included in the site; it is only used by the optional local Node server.
+
+## Supabase setup
+
+Run `supabase-rls.sql` in the Supabase SQL editor for the project in `public/config.js`. It enables row level security on `stride_workspaces` so the `anon` role can read, insert and update only the `stride` row (no deletes).
+
+The workspace is stored as JSON in `public.stride_workspaces` (`id = 'stride'`, `data jsonb`, `revision bigint`). Updates use optimistic concurrency on `revision`.
 
 ## Run locally
 
-Use Node.js 22.13 or newer with built-in SQLite support. From this folder run
+The static site can be served from this folder with any static file server, for example:
 
 ```sh
-node server.js
+python3 -m http.server 3000 --directory public
 ```
 
-Open http://127.0.0.1:3000. No package installation is needed.
-
-## Shared data
-
-The server saves workspace data in `stride.sqlite`. On first launch it imports an existing `workspace.json` if present, leaving the original file in place. Both browsers connected to the same server see updates checked every five seconds.
-
-For two devices on the same trusted local network, start with
-
-```sh
-HOST=0.0.0.0 node server.js
-```
-
-Open the computer's local network address on port 3000 from the second device. The server must remain running. This version has no account sign-in or internet hosting. For use from separate locations, a hosted deployment with appropriate access controls is needed.
+Then open http://127.0.0.1:3000. A local Node server (`server.js`, Node 22.13+ with built-in SQLite) is also kept for offline/SQLite work; it uses `.env` (`STRIDE_STORAGE=supabase` or SQLite fallback) and serves `/api/*` with `SUPABASE_SECRET_KEY` and `TMDB_TOKEN` kept server-side.
 
 ## Using the dashboard
 
 Use Settings to change the display names. Add goals to Shared, His or Hers. Set a target, unit, date and status. For savings, use a currency such as INR as the unit and update the amount saved.
 
-Use the plus button in Daily tracker to add habits. Choose Both of us, His or Hers in the Task owner field. Select a habit name to open its monthly calendar, switch members, and review completed and missed days. Select a past or current date to change its check-in. Days before tracking began are untracked. Past days after tracking began without a check-in count as missed.
+Use the plus button in Daily tracker to add habits. Choose Both of us, His or Hers in the Task owner field: shared habits appear only in Shared space, and individual habits appear only on their owner's page. Select a habit name to open its monthly calendar, switch members for shared habits, and review completed and missed days. Select a past or current date to change its check-in. Days before tracking began are untracked. Past days after tracking began without a check-in count as missed.
 
-To back up the database, stop the server and copy `stride.sqlite`.
+Movies uses TMDB search to fill in posters and details when logging or watchlisting a film; ratings and reviews are saved to the workspace. The letter opens only when the "A letter for you" button is clicked.
